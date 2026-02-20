@@ -1,65 +1,138 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { useAppStore } from '@/lib/store';
+import { GRADES } from '@/lib/constants';
+
+export default function WelcomePage() {
+  const router = useRouter();
+  const setStudent = useAppStore((state) => state.setStudent);
+  const [name, setName] = useState('');
+  const [grade, setGrade] = useState('');
+
+  const handleEnter = () => {
+    if (name.trim() && grade) {
+      setStudent(name.trim(), grade);
+      router.push('/hallway');
+    }
+  };
+
+  const isReady = name.trim().length > 0 && grade !== '';
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-screen bg-gradient-to-b from-amber-50 via-sky-50 to-purple-50 flex items-center justify-center p-4">
+      <motion.div
+        className="w-full max-w-md"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        {/* School Gate Card */}
+        <motion.div
+          className="bg-white rounded-3xl shadow-xl p-8 border border-gray-100"
+          initial={{ scale: 0.95 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.2 }}
+        >
+          {/* School Icon */}
+          <motion.div
+            className="text-center mb-6"
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 200, delay: 0.3 }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            <span className="text-7xl block mb-4">🏫</span>
+            <h1 className="text-3xl font-bold text-gray-800 mb-1">
+              LearnVerse School
+            </h1>
+            <p className="text-gray-500">Your adventure in learning begins here!</p>
+          </motion.div>
+
+          {/* Name Input */}
+          <motion.div
+            className="mb-6"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              What&apos;s your name?
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter your name"
+              className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-lg"
+              maxLength={20}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          </motion.div>
+
+          {/* Grade Selector */}
+          <motion.div
+            className="mb-8"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.5 }}
           >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <label className="block text-sm font-medium text-gray-700 mb-3">
+              Select your class
+            </label>
+            <div className="grid grid-cols-4 gap-2">
+              {GRADES.map((g, index) => (
+                <motion.button
+                  key={g.id}
+                  onClick={() => setGrade(g.id)}
+                  className={`py-3 px-2 rounded-xl text-center transition-all ${
+                    grade === g.id
+                      ? 'bg-indigo-600 text-white shadow-md'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.5 + index * 0.05 }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <div className="font-bold text-lg">{g.id}</div>
+                  <div className="text-xs opacity-70">{g.age}</div>
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Enter Button */}
+          <motion.button
+            onClick={handleEnter}
+            disabled={!isReady}
+            className={`w-full py-4 rounded-2xl font-bold text-lg transition-all flex items-center justify-center gap-2 ${
+              isReady
+                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg hover:shadow-xl'
+                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+            }`}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.7 }}
+            whileHover={isReady ? { scale: 1.02 } : {}}
+            whileTap={isReady ? { scale: 0.98 } : {}}
+          >
+            <span>Walk In</span>
+            <span>→</span>
+          </motion.button>
+        </motion.div>
+
+        {/* Footer */}
+        <motion.p
+          className="text-center text-sm text-gray-500 mt-6 px-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.9 }}
+        >
+          Follows CBSE / NCERT syllabus · Free for every student 🇮🇳
+        </motion.p>
+      </motion.div>
     </div>
   );
 }
